@@ -11,7 +11,7 @@ import type {
   ListMeldungenParams, 
   CreateMeldungBody, 
   UpdateMeldungBody
-} from "@workspace/api-client-react/src/generated/api.schemas";
+} from "@workspace/api-client-react";
 
 export function useMeldungen(params?: ListMeldungenParams) {
   return useQuery({

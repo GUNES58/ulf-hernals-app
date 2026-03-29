@@ -16,23 +16,27 @@ import { useAuth } from "@/hooks/use-auth";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import type { Meldung, ListMeldungenKategorie, ListMeldungenStatus } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { Meldung, ListMeldungenKategorie, ListMeldungenStatus, ListMeldungenParams, PortalEintrag } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 
 export function MeldungList() {
   const { isAdmin } = useAuth();
   const [zugFilter, setZugFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState<ListMeldungenStatus | "">("");
-  const [katFilter, setKatFilter] = useState<ListMeldungenKategorie | "">("");
-  
-  const queryParams: Record<string, string> = {};
-  if (zugFilter) queryParams.zugnummer = zugFilter;
-  if (statusFilter) queryParams.status = statusFilter;
-  if (katFilter) queryParams.kategorie = katFilter;
+  const [statusFilter, setStatusFilter] = useState("");
+  const [katFilter, setKatFilter] = useState("");
+  const [vonFilter, setVonFilter] = useState("");
+  const [bisFilter, setBisFilter] = useState("");
 
-  const { data: meldungen, isLoading } = useMeldungen(
-    Object.keys(queryParams).length > 0 ? queryParams as any : undefined
-  );
+  const queryParams: ListMeldungenParams = {};
+  if (zugFilter) queryParams.zugnummer = zugFilter;
+  if (statusFilter) queryParams.status = statusFilter as ListMeldungenStatus;
+  if (katFilter) queryParams.kategorie = katFilter as ListMeldungenKategorie;
+  if (vonFilter) queryParams.von = vonFilter;
+  if (bisFilter) queryParams.bis = bisFilter;
+
+  const hasFilters = Object.keys(queryParams).length > 0;
+
+  const { data: meldungen, isLoading } = useMeldungen(hasFilters ? queryParams : undefined);
 
   const updateMutation = useUpdateMeldung();
   const deleteMutation = useDeleteMeldung();
@@ -50,9 +54,9 @@ export function MeldungList() {
     }
   };
 
-  const renderPortals = (portale: Meldung['portale']) => {
-    return portale.map(p => {
-      const sides = [];
+  const renderPortals = (portale: PortalEintrag[]) => {
+    return portale.map((p: PortalEintrag) => {
+      const sides: string[] = [];
       if (p.tuerseite) sides.push("Tür");
       if (p.fensterseite) sides.push("Fenster");
       return (
@@ -65,13 +69,13 @@ export function MeldungList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <h2 className="text-2xl font-bold font-display flex items-center gap-2">
+      <div className="flex flex-col gap-4">
+        <h2 className="text-2xl font-bold flex items-center gap-2">
           <Filter className="w-5 h-5 text-primary" />
           Übersicht & Filter
         </h2>
         
-        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+        <div className="flex flex-wrap gap-2">
           <Input 
             placeholder="Zugnummer..." 
             value={zugFilter}
@@ -80,8 +84,8 @@ export function MeldungList() {
           />
           <select 
             className="h-10 rounded-xl border-2 border-border bg-card px-3 text-sm focus:border-primary outline-none"
-            value={katFilter || ""}
-            onChange={(e) => setKatFilter(e.target.value as any)}
+            value={katFilter}
+            onChange={(e) => setKatFilter(e.target.value)}
           >
             <option value="">Alle Kategorien</option>
             <option value="ulf">ULF (1-100)</option>
@@ -90,13 +94,31 @@ export function MeldungList() {
           </select>
           <select 
             className="h-10 rounded-xl border-2 border-border bg-card px-3 text-sm focus:border-primary outline-none"
-            value={statusFilter || ""}
-            onChange={(e) => setStatusFilter(e.target.value as any)}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
           >
             <option value="">Alle Status</option>
             <option value="offen">Offen</option>
             <option value="erledigt">Erledigt</option>
           </select>
+          <div className="flex items-center gap-1">
+            <label className="text-xs text-muted-foreground font-medium">Von:</label>
+            <Input 
+              type="date"
+              value={vonFilter}
+              onChange={(e) => setVonFilter(e.target.value)}
+              className="h-10 bg-card w-36"
+            />
+          </div>
+          <div className="flex items-center gap-1">
+            <label className="text-xs text-muted-foreground font-medium">Bis:</label>
+            <Input 
+              type="date"
+              value={bisFilter}
+              onChange={(e) => setBisFilter(e.target.value)}
+              className="h-10 bg-card w-36"
+            />
+          </div>
         </div>
       </div>
 
@@ -131,7 +153,7 @@ export function MeldungList() {
               <div className="flex justify-between items-start mb-4 pl-2">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-display font-black text-2xl tracking-tight flex items-center gap-1">
+                    <span className="font-black text-2xl tracking-tight flex items-center gap-1">
                       <Train className="w-5 h-5 text-muted-foreground" />
                       {m.zugnummer}
                     </span>

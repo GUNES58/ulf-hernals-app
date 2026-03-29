@@ -45,8 +45,9 @@ export default function Login() {
         onSuccess: () => {
           setLocation("/");
         },
-        onError: (err: any) => {
-          setErrorMsg(err?.data?.error || err?.message || "Anmeldung fehlgeschlagen. Bitte überprüfen Sie Ihre Daten.");
+        onError: (err: unknown) => {
+          const e = err as { data?: { error?: string }; message?: string };
+          setErrorMsg(e?.data?.error ?? e?.message ?? "Anmeldung fehlgeschlagen. Bitte überprüfen Sie Ihre Daten.");
         }
       }
     );

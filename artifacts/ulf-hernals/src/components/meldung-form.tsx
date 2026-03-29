@@ -5,7 +5,7 @@ import { TrainSelector } from "./train-selector";
 import { AlertCircle, Camera, Check, UploadCloud, X, Loader2, Train } from "lucide-react";
 import { useCreateMeldung, useUploadFoto } from "@/hooks/use-meldungen";
 import { motion, AnimatePresence } from "framer-motion";
-import type { PortalEintrag, CreateMeldungBodyKategorie } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { PortalEintrag, CreateMeldungBodyKategorie } from "@workspace/api-client-react";
 
 interface MeldungFormProps {
   onSuccess: () => void;
@@ -113,8 +113,9 @@ export function MeldungForm({ onSuccess }: MeldungFormProps) {
       removeFoto();
       onSuccess();
 
-    } catch (err: any) {
-      setError(err.message || "Fehler beim Erstellen der Meldung.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Fehler beim Erstellen der Meldung.";
+      setError(msg);
     }
   };
 

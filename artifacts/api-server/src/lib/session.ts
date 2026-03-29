@@ -4,12 +4,17 @@ import { pool } from "@workspace/db";
 
 const PgSession = connectPgSimple(session);
 
+const sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret && process.env.NODE_ENV === "production") {
+  throw new Error("SESSION_SECRET environment variable must be set in production.");
+}
+
 export const sessionMiddleware = session({
   store: new PgSession({
     pool,
     tableName: "sessions",
   }),
-  secret: process.env.SESSION_SECRET ?? "ulf-hernals-secret-key-2024",
+  secret: sessionSecret ?? "ulf-dev-secret-not-for-production",
   resave: false,
   saveUninitialized: false,
   cookie: {

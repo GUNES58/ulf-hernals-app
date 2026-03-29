@@ -6,7 +6,7 @@ import {
   register,
   getGetMeQueryKey
 } from "@workspace/api-client-react";
-import type { LoginBody, RegisterBody } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { LoginBody, RegisterBody } from "@workspace/api-client-react";
 
 export function useAuth() {
   const queryClient = useQueryClient();

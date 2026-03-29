@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { Search, ChevronDown, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CreateMeldungBodyKategorie } from "@workspace/api-client-react/src/generated/api.schemas";
+import { CreateMeldungBodyKategorie } from "@workspace/api-client-react";
 
 // Generate all possible trains
 const generateTrains = () => {

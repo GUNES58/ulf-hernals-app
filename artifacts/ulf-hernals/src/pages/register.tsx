@@ -51,8 +51,9 @@ export default function Register() {
         onSuccess: () => {
           setLocation("/");
         },
-        onError: (err: any) => {
-          setErrorMsg(err?.data?.error || err?.message || "Registrierung fehlgeschlagen. E-Mail evtl. schon vergeben.");
+        onError: (err: unknown) => {
+          const e = err as { data?: { error?: string }; message?: string };
+          setErrorMsg(e?.data?.error ?? e?.message ?? "Registrierung fehlgeschlagen. E-Mail evtl. schon vergeben.");
         }
       }
     );
