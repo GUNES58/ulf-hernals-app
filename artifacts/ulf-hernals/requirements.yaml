@@ -1,0 +1,21 @@
+packages:
+  "framer-motion": "For smooth transitions and micro-interactions"
+  "date-fns": "For human-readable date formatting in the overview list"
+  "react-hook-form": "For robust form state management and validation"
+  "@hookform/resolvers": "To integrate Zod validation with react-hook-form"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to merge Tailwind CSS classes without style conflicts"
+  "lucide-react": "For beautiful, consistent iconography"
+
+images:
+  - path: "artifacts/ulf-hernals/public/images/tram-bg.png"
+    description: "Modern sleek blue streetcar moving through a clean European city street in the morning, soft light, professional architectural photography style, blue color palette, abstract and blurred slightly for background use"
+    aspect_ratio: "16:9"
+  - path: "artifacts/ulf-hernals/public/images/logo.png"
+    description: "Minimalist modern flat icon of a streetcar/tram in bold deep blue, transparent background, clean vector style, premium transport brand logo"
+    aspect_ratio: "1:1"
+
+notes:
+  - Using generated hooks from @workspace/api-client-react
+  - Authentication relies on cookie session via POST /api/auth/login and GET /api/auth/me
+  - Uploads use multipart/form-data to POST /api/meldungen/upload-foto

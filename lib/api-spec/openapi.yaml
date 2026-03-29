@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ULF Hernals Schadensmeldungs-API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: meldungen
+    description: Schadensmeldungen
 paths:
   /healthz:
     get:
@@ -24,6 +27,255 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Registrierung
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: Erfolgreich registriert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Ungültige Eingabe
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: E-Mail bereits vergeben
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Anmelden
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Erfolgreich angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Ungültige Anmeldedaten
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Abmelden
+      responses:
+        "200":
+          description: Erfolgreich abgemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Aktueller Benutzer
+      responses:
+        "200":
+          description: Aktueller Benutzer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /meldungen:
+    get:
+      operationId: listMeldungen
+      tags: [meldungen]
+      summary: Alle Meldungen abrufen
+      parameters:
+        - name: zugnummer
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: kategorie
+          in: query
+          schema:
+            type: ["string", "null"]
+            enum: ["normal", "ulf", "sonder", null]
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+            enum: ["offen", "erledigt", null]
+        - name: von
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: bis
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Liste der Meldungen
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Meldung"
+    post:
+      operationId: createMeldung
+      tags: [meldungen]
+      summary: Neue Meldung erstellen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMeldungBody"
+      responses:
+        "201":
+          description: Meldung erstellt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meldung"
+        "400":
+          description: Ungültige Eingabe
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Nicht angemeldet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /meldungen/{id}:
+    patch:
+      operationId: updateMeldung
+      tags: [meldungen]
+      summary: Meldung aktualisieren
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMeldungBody"
+      responses:
+        "200":
+          description: Meldung aktualisiert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meldung"
+        "403":
+          description: Keine Berechtigung
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteMeldung
+      tags: [meldungen]
+      summary: Meldung löschen (nur Admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Gelöscht
+        "403":
+          description: Keine Berechtigung
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Nicht gefunden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /meldungen/upload-foto:
+    post:
+      operationId: uploadFoto
+      tags: [meldungen]
+      summary: Foto hochladen
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                foto:
+                  type: string
+                  format: binary
+              required:
+                - foto
+      responses:
+        "200":
+          description: Foto hochgeladen
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FotoUploadResponse"
+        "400":
+          description: Ungültige Datei
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +286,158 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    FotoUploadResponse:
+      type: object
+      properties:
+        url:
+          type: string
+      required:
+        - url
+
+    RegisterBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        passwort:
+          type: string
+          minLength: 6
+        name:
+          type: string
+      required:
+        - email
+        - passwort
+        - name
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        passwort:
+          type: string
+      required:
+        - email
+        - passwort
+
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        isAdmin:
+          type: boolean
+      required:
+        - id
+        - email
+        - name
+        - isAdmin
+
+    PortalEintrag:
+      type: object
+      properties:
+        portal:
+          type: integer
+          description: Portal Nummer (2, 3, 4 oder 5)
+        tuerseite:
+          type: boolean
+        fensterseite:
+          type: boolean
+      required:
+        - portal
+        - tuerseite
+        - fensterseite
+
+    CreateMeldungBody:
+      type: object
+      properties:
+        zugnummer:
+          type: string
+        kategorie:
+          type: string
+          enum: ["normal", "ulf", "sonder"]
+        portale:
+          type: array
+          items:
+            $ref: "#/components/schemas/PortalEintrag"
+        kommentar:
+          type: ["string", "null"]
+        fotoUrl:
+          type: ["string", "null"]
+      required:
+        - zugnummer
+        - kategorie
+        - portale
+
+    UpdateMeldungBody:
+      type: object
+      properties:
+        status:
+          type: ["string", "null"]
+          enum: ["offen", "erledigt", null]
+        kommentar:
+          type: ["string", "null"]
+
+    Meldung:
+      type: object
+      properties:
+        id:
+          type: integer
+        zugnummer:
+          type: string
+        kategorie:
+          type: string
+          enum: ["normal", "ulf", "sonder"]
+        portale:
+          type: array
+          items:
+            $ref: "#/components/schemas/PortalEintrag"
+        kommentar:
+          type: ["string", "null"]
+        fotoUrl:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: ["offen", "erledigt"]
+        erstelltVonId:
+          type: integer
+        erstelltVonName:
+          type: string
+        erstelltAm:
+          type: string
+          format: date-time
+        aktualisiertAm:
+          type: string
+          format: date-time
+      required:
+        - id
+        - zugnummer
+        - kategorie
+        - portale
+        - status
+        - erstelltVonId
+        - erstelltVonName
+        - erstelltAm
+        - aktualisiertAm

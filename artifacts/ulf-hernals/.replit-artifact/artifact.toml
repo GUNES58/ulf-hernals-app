@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "ULF Hernals"
+version = "1.0.0"
+id = "artifacts/ulf-hernals"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23219
+
+[services.development]
+run = "pnpm --filter @workspace/ulf-hernals run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ulf-hernals", "run", "build" ]
+publicDir = "artifacts/ulf-hernals/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23219"
+BASE_PATH = "/"
